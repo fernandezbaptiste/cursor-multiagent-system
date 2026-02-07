@@ -12,9 +12,9 @@ alwaysApply: true
 
 ### servidor mcp notion automation suite
 
-**localização:** `my-local-place/services/external/notion-automation-suite`  
-**execução:** via `scripts/notion-mcp.sh`  
-**configuração:** No projeto do MCP (`my-local-place/services/external/notion-automation-suite/config/`)
+**localização:** `notion-automation-suite` (Infraestrutura)  
+**execução:** via `scripts/run_notion_mcp.sh` no projeto do MCP  
+**configuração:** No projeto do MCP (`notion-automation-suite/config/`)
 
 **como usar:**
 - todas as consultas/criações/atualizações devem usar o servidor fastmcp
@@ -23,7 +23,7 @@ alwaysApply: true
 
 ### database ids
 
-**localização:** No projeto do MCP (`my-local-place/services/external/notion-automation-suite/config/.env` - gitignored)
+**localização:** No projeto do MCP (`notion-automation-suite/config/.env` - gitignored)
 
 **bases disponíveis:**
 - personal: base de tarefas pessoais

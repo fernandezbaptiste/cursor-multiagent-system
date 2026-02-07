@@ -6,7 +6,7 @@ repos:
     hooks:
       - id: check-sensitive-data
         name: Check for sensitive data
-        entry: bash -c 'scripts/validate.sh'
+        entry: bash -c 'core/scripts/infrastructure/validate.sh'
         language: system
         pass_filenames: false
         always_run: true

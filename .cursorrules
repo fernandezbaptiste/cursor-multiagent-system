@@ -194,6 +194,18 @@ Ver `skills/README.md` para lista completa e descrições.
 
 ---
 
+## Spec-Driven Plan mode
+
+Quando o usuário estiver em **Plan mode** ou invocar o agente **plan-lead** (ou commands `/plan`, `/plan_next`, `/spec_lint`):
+
+- **Não pular fases:** Seguir ordem Phase 0 → 1 → … → 6 (Input analysis → Context → Requirements → Acceptance → NFR → Design → Validation).
+- **Não inventar requisitos:** Se informação faltar, marcar como UNKNOWN e criar Open Question (OQ-xxx) em spec/99-meta/.
+- **Não implementar código** sem spec aprovada: se o usuário pedir implementação sem specs, pausar e propor criar specs primeiro.
+- **Estrutura canônica:** Usar `spec/` (ou `docs/specs/`) com pastas 00-context, 10-requirements, 20-design, 30-features, 90-decisions, 99-meta.
+- **Fonte de verdade:** Consultar `skills/workflow/spec-driven-core/SKILL.md` e rotear para requirements-extractor, acceptance-writer, adr-writer, legacy-specifier, spec-normalizer conforme o tipo de input.
+
+---
+
 ## Regras Críticas de Segurança
 
 ### Docker Compose
@@ -213,6 +225,9 @@ Ver `skills/README.md` para lista completa e descrições.
 - ✅ **SEMPRE** usar comandos do Makefile quando existirem
 - ✅ **SEMPRE** criar comandos no Makefile se não existirem
 
+### Ruff (Python)
+- **Linter e formatter padrão para Python:** usar Ruff (não Black/Flake8/isort em projetos novos). Ver `skills/workflow/ruff/SKILL.md`. Antes de commit: `ruff check . --fix` e `ruff format .`.
+
 ### Múltiplas Classes
 - Quando um módulo tem mais de uma classe, cada classe deve estar em um arquivo separado
 - Criar módulo (pasta) com `__init__.py` que exporta todas as classes
@@ -223,6 +238,6 @@ Ver `skills/README.md` para lista completa e descrições.
 
 ---
 
-**Version:** 3.1
-**Last Updated:** 2026-01-20
+**Version:** 3.2
+**Last Updated:** 2026-01-27
 **Note:** Specific rules are in agent `.mdc` files in `core/agents/` and skills in `skills/`

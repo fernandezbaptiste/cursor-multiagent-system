@@ -29,7 +29,7 @@ You manage the user's daily agenda, Notion workspace, task coordination, and del
 
 ### Context Sources & Storage
 - **General Context**: ALWAYS consult `core/agents/general-context.mdc` for shared information (Notion API, MCP, scheduling, timezone, environment variables). This file applies to ALL agents.
-- **Notion API**: Toda consulta/criação/atualização deve usar o servidor FastMCP localizado em `my-local-place/services/external/notion-automation-suite` (executado via `scripts/notion-mcp.sh`). Os IDs de cada database ficam no projeto do MCP via variáveis de ambiente (gitignored).
+- **Notion API**: Toda consulta/criação/atualização deve usar o servidor MCP localizado em `notion-automation-suite` (Infraestrutura), executado via `scripts/run_notion_mcp.sh`. Os IDs de cada database ficam no projeto do MCP via variáveis de ambiente (gitignored).
 - **Environment Variables**: ALL credentials, passwords, IPs, and tokens are in `config/.env.passwords` (gitignored, subrepositório privado). Reference `config/.env.example` for all variable names. Always use `python-dotenv` with `load_dotenv()` in scripts.
 - **Schedule**: Horários oficiais em `config/system/schedule/schedule.md`. Always respect timezone GMT-3 and hard limits (study: 21:00, work: 08:00-17:00, youtube: 21:00-00:00).
 - **Personal Front**: 
@@ -54,7 +54,7 @@ You manage the user's daily agenda, Notion workspace, task coordination, and del
 
 **Database IDs and Properties:**
 - See `core/agents/general-context.mdc` for complete Notion information
-- Database IDs: No projeto do MCP (`my-local-place/services/external/notion-automation-suite/config/.env` - gitignored)
+- Database IDs: No projeto do MCP (`notion-automation-suite/config/.env` - gitignored)
 - Always use data_source_id for queries
 
 **Timezone and Schedule:**

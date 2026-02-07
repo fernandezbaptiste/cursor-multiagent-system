@@ -145,17 +145,38 @@ logs/
 .spyderproject
 .spyproject
 .ropeproject
-.cursor/
+# Cursor: ignore conversations and cache, but allow agents/
 .cursor/conversations/
+.cursor/cache/
+.cursor/*.json
+.cursor/*.db
+.cursor/*.log
+# Note: .cursor/agents/ is NOT ignored (subagents configuration)
 **/*.dmd
 
 # ============================================
-# CLAUDE CODE
+# CLAUDE CODE / CURSOR - Exclusões do Backup
 # ============================================
 .claude/cache/
 ~/.claude/projects/
 ~/.claude/history.jsonl
 ~/.claude/todos/
+# NÃO incluir no backup:
+.claude/plugins/
+.claude/tasks/
+.claude/telemetry/
+.claude/stats-cache.json
+.cursor/plugins/
+.cursor/session-env/
+.cursor/shell-snapshots/
+.cursor/statsig/
+.cursor/tasks/
+.cursor/telemetry/
+.cursor/todos/
+.cursor/stats-cache.json
+.cursor/history.jsonl
+.credentials.json
+credentials.json
 
 # ============================================
 # OS GENERATED FILES

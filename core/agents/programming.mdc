@@ -31,6 +31,7 @@ alwaysApply: true
 
 ### Workflow
 - **Code Modification:** `skills/workflow/code-modification/SKILL.md` ⚠️ CRÍTICO
+- **Ruff (Linter/Formatter):** `skills/workflow/ruff/SKILL.md` (linter e formatter padrão Python; usar Ruff em vez de Black/Flake8/isort)
 - **Test Runner:** `skills/workflow/test-runner/SKILL.md` (cobertura mínima 90%, meta 100%)
 - **Browser Testing:** `skills/workflow/browser-testing/SKILL.md` (Playwright MCP para testes no navegador)
 - **CHANGELOG:** `skills/workflow/changelog/SKILL.md` (obrigatório em todos os projetos)

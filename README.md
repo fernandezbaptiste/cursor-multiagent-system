@@ -81,6 +81,29 @@ make setup
 
 O diretório `config/` é um submodule privado. Sem acesso, o sistema funciona mas sem as configurações pessoais.
 
+## Sincronização de Configurações (Backup & Restore)
+
+Para manter suas configurações do **Cursor** e **Claude** seguras e sincronizadas entre ambientes, use o script `scripts/sync_config.sh`.
+
+### Como usar:
+
+**1. Fazer Backup (Home -> Repo):**
+Execute isso periodicamente para salvar suas configurações novas no repositório.
+```bash
+./scripts/sync_config.sh backup
+```
+Isso copiará:
+* `~/.cursorrules` -> `.cursorrules`
+* `~/.cursor/skills/` -> `.cursor/skills/`
+* `~/.cursor/agents/` -> `.cursor/agents/`
+* `~/.claude/` -> `.claude/` (exceto cache e histórico)
+
+**2. Restaurar (Repo -> Home):**
+Execute isso ao configurar uma nova máquina ou recuperar configurações perdidas.
+```bash
+./scripts/sync_config.sh restore
+```
+
 ## Agentes
 
 O sistema tem 4 agentes principais:
@@ -138,13 +161,19 @@ export NOTION_API_KEY="secret_xxx"
 ### Notion
 
 Se usar integração com Notion, configurar IDs em:
-Database IDs estão no projeto do MCP (`my-local-place/services/external/notion-automation-suite/config/.env` - gitignored)
+Database IDs estão no projeto do MCP (`notion-automation-suite/config/.env` - gitignored)
 
 ### Cursor IDE
 
-Os agentes ficam em `core/agents/`. O Cursor carrega automaticamente arquivos `.mdc`.
+**Agentes .mdc** ficam em `core/agents/`. O Cursor carrega automaticamente arquivos `.mdc`.
+
+**Subagentes** ficam em `.cursor/agents/`. São agentes especializados que executam em contexto isolado.
+
+Ver `docs/SUBAGENTES.md` para guia completo sobre subagentes.
 
 ## Criar novo agente
+
+### Agente .mdc (coordenação geral)
 
 1. Copiar template:
 ```bash
@@ -154,6 +183,16 @@ cp core/templates/agent-template.mdc core/agents/meu-agente.mdc
 2. Editar o arquivo com as responsabilidades do agente
 
 3. Testar no Cursor
+
+### Subagente (tarefas especializadas)
+
+1. Criar arquivo em `.cursor/agents/meu-subagente.md`
+2. Adicionar frontmatter com name, description, tools
+3. Definir responsabilidades e regras
+4. Referenciar skills e rules existentes
+5. Testar invocação automática
+
+Ver `.cursor/agents/README.md` para exemplos.
 
 ## Troubleshooting
 
@@ -165,6 +204,12 @@ git submodule update --init --recursive
 **Agente não ativa**
 - Verificar se arquivo existe em `core/agents/`
 - Verificar sintaxe do arquivo `.mdc`
+- Reiniciar Cursor
+
+**Subagente não está sendo invocado**
+- Verificar se arquivo existe em `.cursor/agents/`
+- Verificar descrição (deve incluir palavras-chave)
+- Verificar nome (sem caracteres especiais)
 - Reiniciar Cursor
 
 **Erro no Notion**

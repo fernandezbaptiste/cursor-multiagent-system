@@ -1,0 +1,211 @@
+# Deploy Pipeline - Manual trigger for VPS deployments
+# Managed VPS:
+#   - ExpenseIQ (72.61.47.86) - FastAPI + Django
+#   - KPI Dashboard (72.62.9.247) - Django
+#   - Portfolio Suite (69.62.98.94) - Node.js + React
+
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: 'Project to deploy'
+        required: true
+        type: choice
+        options:
+          - expenseiq
+          - kpi
+          - portfolio
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+      skip_backup:
+        description: 'Skip database backup'
+        required: false
+        default: false
+        type: boolean
+      skip_migrate:
+        description: 'Skip migrations'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  validate:
+    name: Pre-Deploy Validation
+    runs-on: ubuntu-latest
+    outputs:
+      vps_host: ${{ steps.config.outputs.host }}
+      vps_dir: ${{ steps.config.outputs.dir }}
+      branch: ${{ steps.config.outputs.branch }}
+    steps:
+      - name: Configure deployment
+        id: config
+        run: |
+          case "${{ inputs.project }}" in
+            expenseiq)
+              echo "host=72.61.47.86" >> $GITHUB_OUTPUT
+              echo "dir=/apps/expenseiq" >> $GITHUB_OUTPUT
+              echo "branch=developer" >> $GITHUB_OUTPUT
+              ;;
+            kpi)
+              echo "host=72.62.9.247" >> $GITHUB_OUTPUT
+              echo "dir=/apps/redecomunita" >> $GITHUB_OUTPUT
+              echo "branch=main" >> $GITHUB_OUTPUT
+              ;;
+            portfolio)
+              echo "host=69.62.98.94" >> $GITHUB_OUTPUT
+              echo "dir=/opt/projects/portfolio-suite" >> $GITHUB_OUTPUT
+              echo "branch=main" >> $GITHUB_OUTPUT
+              ;;
+          esac
+
+      - name: Display configuration
+        run: |
+          echo "🎯 Deploying: ${{ inputs.project }}"
+          echo "📍 Host: ${{ steps.config.outputs.host }}"
+          echo "📁 Directory: ${{ steps.config.outputs.dir }}"
+          echo "🌿 Branch: ${{ steps.config.outputs.branch }}"
+          echo "🔄 Skip Backup: ${{ inputs.skip_backup }}"
+          echo "🔄 Skip Migrate: ${{ inputs.skip_migrate }}"
+
+  backup:
+    name: Database Backup
+    runs-on: ubuntu-latest
+    needs: validate
+    if: ${{ inputs.skip_backup == false }}
+    steps:
+      - name: Create backup via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ needs.validate.outputs.vps_host }}
+          username: root
+          key: ${{ secrets[format('SSH_KEY_{0}', inputs.project)] }}
+          script: |
+            cd ${{ needs.validate.outputs.vps_dir }}
+
+            # Create backup directory if not exists
+            mkdir -p backups
+
+            # Create backup based on project type
+            BACKUP_FILE="backups/backup_$(date +%Y%m%d_%H%M%S).sql"
+
+            if [ "${{ inputs.project }}" = "portfolio" ]; then
+              # Node.js project with Prisma
+              docker exec portfolio-db pg_dump -U postgres portfolio > $BACKUP_FILE
+            else
+              # Python projects
+              make db-backup BACKUP_FILE=$BACKUP_FILE || docker exec db pg_dump -U postgres app > $BACKUP_FILE
+            fi
+
+            echo "✅ Backup created: $BACKUP_FILE"
+
+            # Keep only last 7 backups
+            ls -t backups/*.sql 2>/dev/null | tail -n +8 | xargs -r rm
+        continue-on-error: true
+
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: [validate, backup]
+    if: always() && needs.validate.result == 'success'
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ needs.validate.outputs.vps_host }}
+          username: root
+          key: ${{ secrets[format('SSH_KEY_{0}', inputs.project)] }}
+          script: |
+            cd ${{ needs.validate.outputs.vps_dir }}
+
+            echo "📥 Pulling latest changes..."
+            git pull origin ${{ needs.validate.outputs.branch }}
+
+            echo "🐳 Rebuilding containers..."
+            if [ "${{ inputs.project }}" = "portfolio" ]; then
+              docker compose -f docker-compose.prod.yml up -d --build
+            else
+              make up ENV=prod-host || docker compose -f docker-compose.prod.yml up -d --build
+            fi
+
+            echo "✅ Deploy completed"
+
+      - name: Run migrations
+        if: ${{ inputs.skip_migrate == false }}
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ needs.validate.outputs.vps_host }}
+          username: root
+          key: ${{ secrets[format('SSH_KEY_{0}', inputs.project)] }}
+          script: |
+            cd ${{ needs.validate.outputs.vps_dir }}
+
+            echo "🔄 Running migrations..."
+            if [ "${{ inputs.project }}" = "portfolio" ]; then
+              cd backend && npx prisma migrate deploy && cd ..
+            else
+              make migrate ENV=prod-host || docker exec app python manage.py migrate
+            fi
+
+            echo "✅ Migrations completed"
+        continue-on-error: true
+
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: [validate, deploy]
+    steps:
+      - name: Wait for services
+        run: sleep 30
+
+      - name: Check health endpoint
+        run: |
+          HOST="${{ needs.validate.outputs.vps_host }}"
+
+          case "${{ inputs.project }}" in
+            expenseiq)
+              HEALTH_URL="http://${HOST}:8000/health"
+              ;;
+            kpi)
+              HEALTH_URL="http://${HOST}/health/"
+              ;;
+            portfolio)
+              HEALTH_URL="https://api.lucasbiason.com/health"
+              ;;
+          esac
+
+          echo "🏥 Checking health: $HEALTH_URL"
+
+          for i in 1 2 3; do
+            if curl -sf "$HEALTH_URL" > /dev/null 2>&1; then
+              echo "✅ Health check passed!"
+              exit 0
+            fi
+            echo "⏳ Attempt $i failed, retrying in 10s..."
+            sleep 10
+          done
+
+          echo "❌ Health check failed after 3 attempts"
+          exit 1
+        continue-on-error: true
+
+      - name: Check containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ needs.validate.outputs.vps_host }}
+          username: root
+          key: ${{ secrets[format('SSH_KEY_{0}', inputs.project)] }}
+          script: |
+            cd ${{ needs.validate.outputs.vps_dir }}
+            docker compose ps
+            echo ""
+            echo "📋 Recent logs:"
+            docker compose logs --tail=20

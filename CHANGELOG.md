@@ -7,9 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Skills centralizadas:** `skills/` como fonte única; `.cursor/skills` e `.claude/skills` passam a ser symlinks para `../skills`
+- **study-summary-rich:** Skill de resumos didáticos movida para `skills/workflow/study-summary-rich/`
+- **Agents unificados:** Mesmos agents em `.cursor/agents` e `.claude/agents` (backend-developer, code-reviewer, deploy-manager, frontend-developer, git-workflow, notion-manager, plan-lead, test-runner, programming)
+- **Documentação:** `docs/EXPLICACAO_PROJECTS_E_PLANS.md` explicando projects e plans no Cursor/Claude
+
+### Changed
+
+- **.cursor alinhado ao .claude:** Commands e rules copiados; Cursor passa a ter as mesmas funcionalidades
+- **.gitignore:** Exclusões do backup (plugins, projects, plans, session-env, shell-snapshots, statsig, tasks, telemetry, todos, .credentials.json, stats-cache.json, history.jsonl)
+
+### Removed
+
+- **Extras removidos do projeto:** Mantidos apenas agents, commands, rules, skills
+  - .claude: plugins, projects, plans, shell-snapshots, statsig, todos, tasks, telemetry, downloads, ide, session-env, history.jsonl, stats-cache.json, .credentials.json
+  - .cursor: hooks (mantidos em ~/.cursor), plugins, projects, plans, etc.
+
 ## [2.0.0] - 2026-01-26
 
 ### Changed
+
 - **Reorganização completa de estudos:** Estrutura de estudos completamente reorganizada e consolidada
   - LeetCode consolidado em arquivo único (`config/studies/leetcode/README.md`)
   - Projetos consolidados em catálogo único (`config/studies/projetos/CATALOGO_PROJETOS.md`)
@@ -24,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Agentes atualizados:** Referências a idiomas removidas (acompanhamento apenas via aplicativos)
 
 ### Removed
+
 - **Pasta idiomas:** Removida `config/studies/idiomas/` (acompanhamento apenas via aplicativos)
 - **Pasta notion-data:** Removida `config/studies/notion-data/` (dados ficam no MCP do Notion)
 - **Pasta pesquisas:** Removida `config/studies/pesquisas/` (portfolio fica em `config/personal/portfolio/`)
@@ -33,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Pastas antigas knowledge-bases:** Removidas pastas antigas (ia-ml-kb/, programming-kb/, data-science-kb/) reorganizadas em estrutura padrão
 
 ### Added
+
 - **Estrutura padrão de projeto:** Aplicada estrutura padrão (README.md, requisitos-tecnicos/, requisitos-processos/, arquitetura-diagramas/, consulta/) para Knowledge Bases
 - **Catálogo consolidado de projetos:** Criado `config/studies/projetos/CATALOGO_PROJETOS.md` consolidando todos os projetos (concluídos, em andamento, para fazer)
 - **Cards semanais consolidados:** Criado `config/personal/CARDS_SEMANAIS.md` com todos os cards semanais detalhados
@@ -52,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Regras de CHANGELOG:** Adicionadas em `core/agents/programming.mdc` e `core/agents/general-context.mdc`
 
 ### Changed
+
 - **.gitignore:** Simplificado usando pastas (`logs/`, `@temp/`) ao invés de listar arquivos individuais
 - **skills/README.md:** Atualizado para referenciar templates em `core/templates/` ao invés de projetos de trabalho
 - **skills/workflow/commit-workflow/SKILL.md:** Adicionado checklist obrigatório de CHANGELOG antes de commitar
@@ -61,12 +83,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Referências atualizadas:** Todas as referências no projeto atualizadas para novos caminhos
 
 ### Removed
+
 - **Referências a projetos de trabalho:** Removidas referências diretas a `expenseiq` em `skills/README.md`
 - **Documentação privada:** Removido `docs/CLAUDE_CODE_TEMPLATES_INTEGRATION.md` (conteúdo privado não deve estar em repositório público)
 
 ## [1.2.0] - 2025-12-08
 
 ### Added
+
 - Initial public release of Cursor Multiagent System
 - Core agent framework with 4 specialized agents:
   - Personal Assistant
@@ -81,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cleanup utilities for temporary files
 
 ### Security
+
 - Private configuration stored in separate git submodule
 - `.env.passwords` gitignored
 - Sensitive data never committed to public repository
@@ -88,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.0] - 2025-11-XX
 
 ### Added
+
 - Pilot phase implementation
 - Notion workspace integration
 - Task management automation
@@ -96,6 +122,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.0.0] - 2025-10-XX
 
 ### Added
+
 - Initial project structure
 - Basic agent definitions
 - Core framework architecture

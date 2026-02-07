@@ -1,8 +1,9 @@
 ---
 name: python-best-practices
 description: Python best practices e styleguide
-triggers: [python, pep8, black, flake8, mypy, type hints]
+triggers: [python, pep8, ruff, black, flake8, mypy, type hints]
 sources:
+  - https://docs.astral.sh/ruff/
   - https://github.com/kennethreitz/python-guide
   - https://github.com/wemake-services/wemake-python-styleguide
   - https://github.com/vinta/awesome-python
@@ -106,8 +107,6 @@ project/
 
 - [ ] Type hints em todas as funções
 - [ ] Múltiplas classes em módulos separados
-- [ ] Black para formatação
-- [ ] isort para organização de imports
-- [ ] flake8 para linting
+- [ ] Ruff para lint e formatação (`ruff check . --fix` e `ruff format .`)
 - [ ] mypy para type checking
 

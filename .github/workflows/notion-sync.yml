@@ -1,0 +1,52 @@
+# Notion Sync - Sync PRs with Notion database
+# Automatically creates and updates Notion cards for PRs
+
+name: Notion Sync
+
+on:
+  pull_request:
+    types: [opened, closed, reopened]
+
+jobs:
+  sync-notion:
+    name: Sync PR with Notion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Determine event type
+        id: event
+        run: |
+          if [[ "${{ github.event.action }}" == "opened" ]] || [[ "${{ github.event.action }}" == "reopened" ]]; then
+            echo "command=pr-opened" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event.action }}" == "closed" ]]; then
+            if [[ "${{ github.event.pull_request.merged }}" == "true" ]]; then
+              echo "command=pr-merged" >> $GITHUB_OUTPUT
+            else
+              echo "command=pr-closed" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Sync with Notion
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python core/scripts/integration/notion_git_sync.py \
+            ${{ steps.event.outputs.command }} \
+            --repo=${{ github.repository }} \
+            --pr=${{ github.event.pull_request.number }}
+        continue-on-error: true
+
+      - name: Log result
+        run: |
+          echo "✅ Notion sync completed for PR #${{ github.event.pull_request.number }}"
+          echo "Event: ${{ github.event.action }}"
+          echo "Merged: ${{ github.event.pull_request.merged }}"

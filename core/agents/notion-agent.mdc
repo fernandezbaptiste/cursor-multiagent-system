@@ -25,15 +25,15 @@ alwaysApply: true
 - Troubleshooting completo
 
 ### Server Location
-- **FastMCP Server**: `my-local-place/services/external/notion-automation-suite`
+- **FastMCP Server**: `notion-automation-suite` (Infraestrutura)
 - **Execution**: Via `scripts/notion-mcp.sh`
 - **MCP Name**: `Notion Automation Suite`
 - **Skill Completa**: `skills/integration/notion/SKILL.md`
 
 ### Database IDs e Configuração
-- **Localização:** No projeto do MCP (`my-local-place/services/external/notion-automation-suite/config/`)
-- **Documentação:** `my-local-place/services/external/notion-automation-suite/config/README.md`
-- **Template:** `my-local-place/services/external/notion-automation-suite/config/defaults/env.example`
+- **Localização:** No projeto do MCP (`notion-automation-suite/config/`)
+- **Documentação:** `notion-automation-suite/config/README.md`
+- **Template:** `notion-automation-suite/config/defaults/env.example`
 - **Arquivo real:** `config/.env` ou `config/notion-mcp.env` (gitignored no projeto do MCP)
 - **⚠️ IMPORTANTE:** O cursor-multiagent-system não deve ter acesso direto a IDs ou tokens. Use apenas o MCP construído.
 - **NEVER** expose database IDs in public files
@@ -46,7 +46,7 @@ alwaysApply: true
 4. **Youtuber** - YouTube content, series, episodes
 5. **Gaming** - Gamification system, XP, badges, streaks
 
-**Note:** Database IDs are stored in the MCP project (`my-local-place/services/external/notion-automation-suite/config/.env` - gitignored). The cursor-multiagent-system should only use the MCP, not access IDs directly.
+**Note:** Database IDs are stored in the MCP project (`notion-automation-suite/config/.env` - gitignored). The cursor-multiagent-system should only use the MCP, not access IDs directly.
 
 ## Notion Operations
 
@@ -213,7 +213,7 @@ if not results:
 ### Notion-Related Context
 
 **General (Public):**
-- **MCP Config**: Configurado no projeto do MCP (`my-local-place/services/external/notion-automation-suite/`)
+- **MCP Config**: Configurado no projeto do MCP (`notion-automation-suite/`)
 - **General Rules**: `core/agents/notion-agent.mdc` (this file)
 - **General Context**: `core/agents/general-context.mdc`
 

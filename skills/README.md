@@ -13,6 +13,7 @@ skills/
 │   ├── commit-workflow/
 │   ├── code-review/
 │   ├── code-modification/
+│   ├── ruff/              # Linter e formatter Python (padrão)
 │   ├── test-runner/
 │   ├── changelog/
 │   ├── emojis/
@@ -81,6 +82,7 @@ triggers: [palavras, que, ativam]
 | `changelog` | Gerenciamento obrigatório de CHANGELOG em todos os projetos |
 | `code-review` | Code review patterns |
 | `code-modification` | ⚠️ CRÍTICO: Regras sobre quando e como modificar código |
+| `ruff` | Linter e formatter Python padrão (substitui Black/Flake8/isort); usar em todos os projetos Python |
 | `test-runner` | Execução de testes (cobertura mínima 90%, meta 100%) |
 | `emojis` | Regras sobre uso de emojis em código e documentação |
 | `daily-standup` | Análise completa usando Notion MCP |

@@ -171,14 +171,14 @@
   },
   "notion": {
     "api_key_env": "NOTION_TOKEN",
-    "databases_file": "NOT_USED - Database IDs are in MCP project (my-local-place/services/external/notion-automation-suite/config/.env)",
+    "databases_file": "NOT_USED - Database IDs are in MCP project (notion-automation-suite/config/.env)",
     "timezone": "GMT-3",
     "retry_attempts": 3,
     "rate_limit": {
       "requests_per_second": 3,
       "backoff_factor": 2
     },
-    "mcp_server": "my-local-place/services/external/notion-automation-suite"
+    "mcp_server": "notion-automation-suite"
   },
   "environment": {
     "env_file": "config/.env.passwords",

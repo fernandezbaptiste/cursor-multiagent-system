@@ -1,150 +1,186 @@
-# Cursor Multiagent System - Claude Code Integration
+# Global Claude Code Configuration
 
-## Contexto do Projeto
-
-Este é um framework de automação de desenvolvimento que integra **Cursor IDE** e **Claude Code** para maximizar produtividade. O objetivo é automatizar o máximo possível do ciclo de desenvolvimento, deixando para o humano apenas: revisão de código, aprovação de commits e testes manuais exploratórios.
-
-## Divisão de Responsabilidades
-
-### CURSOR (Escrita)
-- Implementação de código novo
-- Refatoração complexa
-- Debug interativo
-- Geração de documentação inicial
-
-### CLAUDE CODE (Revisão)
-- Code review (qualidade, padrões, segurança)
-- Execução de testes automatizados
-- Preparação de commits (COM PERMISSÃO)
-- Preparação de PRs (COM PERMISSÃO)
-- Validação de qualidade antes de merge
-
-### VOCÊ (Aprovação)
-- Definir requisitos
-- Aprovar commits/PRs
-- Revisar sugestões
-- Testes manuais exploratórios
+Configuracao global do Claude Code. Skills, agents, commands e rules disponiveis para todos os projetos.
 
 ---
 
-## Regras Críticas
-
-### Git - OBRIGATÓRIO
-- **NUNCA** fazer commit sem permissão explícita
-- **NUNCA** fazer push sem permissão explícita
-- **SEMPRE** mostrar preview do commit antes
-- **SEMPRE** seguir conventional commits
-- **SEMPRE** perguntar antes de ações destrutivas
-
-### Arquivos - PROIBIDO CRIAR
-- Arquivos na raiz de qualquer projeto
-- Arquivos `RESUMO_*`, `RELATORIO_*`, `ANALISE_*` fora de `@temp/` ou `logs/`
-- Scripts `.py` ou `.sh` fora de `scripts/` ou `@temp/`
-- Documentação `.md` fora de `docs/` ou `config/`
-- Qualquer arquivo para "guardar contexto" ou "me responder"
-
-### Arquivos - ONDE CRIAR
-| Tipo | Local Correto |
-|------|---------------|
-| Script temporário | `@temp/[frente]/[projeto]/` |
-| Análise/relatório | `logs/[dominio]/YYYY-MM-DD_[subject].md` |
-| Spec de projeto | `config/[area]/[projeto]/` |
-| Documentação pública | `docs/` |
-| Código do projeto | Dentro do projeto específico |
-
----
-
-## Estrutura do Projeto
+## Estrutura
 
 ```
-cursor-multiagent-system/
-├── .claude/              # Configuração Claude Code
-├── .cursor/              # Configuração Cursor
-├── core/                 # Framework (agentes, docs, templates)
-├── skills/               # Skills por temática
-├── docs/                 # Documentação pública
-├── scripts/              # Scripts permanentes
-├── @temp/                # Temporários (GITIGNORED)
-├── logs/                 # Logs (GITIGNORED)
-└── config/               # Privado (SUBMODULE)
+~/.claude/
+├── CLAUDE.md           # Este arquivo
+├── agents/             # Agents tecnicos
+├── commands/           # Comandos slash
+├── rules/              # Regras globais
+└── skills/             # Skills tecnicas
+    ├── backend/        # FastAPI, Django, Python, Node.js
+    ├── frontend/       # React, CSS
+    ├── infrastructure/ # Docker, Makefile, Deployment
+    ├── workflow/       # Spec-Driven, Commit, Review, Test
+    ├── documentation/  # Postman, Diagrams
+    └── integration/    # Notion
 ```
 
 ---
 
-## Skills Disponíveis
+## Commands Disponiveis
+
+| Comando | Arquivo | Descricao |
+|---------|---------|-----------|
+| `/test` | `commands/test.md` | Executar testes (pytest, Playwright) |
+| `/review` | `commands/review.md` | Revisar codigo (qualidade, seguranca) |
+| `/commit` | `commands/commit.md` | Preparar commit (conventional commits) |
+| `/plan` | `commands/plan.md` | Iniciar planejamento Spec-Driven |
+| `/plan_next` | `commands/plan_next.md` | Avancar fase no Spec-Driven |
+| `/spec_lint` | `commands/spec_lint.md` | Verificar qualidade das specs |
+| `/handoff` | `commands/handoff.md` | Transicao Cursor <-> Claude Code |
+
+---
+
+## Agents Disponiveis
+
+| Agent | Arquivo | Responsabilidade |
+|-------|---------|------------------|
+| Backend Developer | `agents/backend-developer.md` | Python (FastAPI, Django), Node.js, APIs, databases |
+| Frontend Developer | `agents/frontend-developer.md` | React, TypeScript, responsive design, accessibility |
+| Code Reviewer | `agents/code-reviewer.md` | Revisao de codigo (qualidade, seguranca, padroes) |
+| Deploy Manager | `agents/deploy-manager.md` | Deploy, infraestrutura, Docker, backups |
+| Notion Manager | `agents/notion-manager.md` | Operacoes Notion via MCP, gestao de cards |
+| Test Runner | `agents/test-runner.md` | Execucao de testes (pytest, Playwright, cobertura) |
+| Plan Lead | `agents/plan-lead.md` | Orquestrador Spec-Driven (fases 0-6) |
+| Git Workflow | `agents/git-workflow.md` | Branches, PRs, conventional commits |
+
+---
+
+## Skills por Categoria
 
 ### Backend
-- `backend/fastapi/` - FastAPI best practices
-- `backend/django/` - Django patterns
-- `backend/python/` - Python geral
+
+| Skill | Arquivo | Stack |
+|-------|---------|-------|
+| FastAPI | `skills/backend/fastapi/SKILL.md` | FastAPI, SQLAlchemy, Alembic |
+| Django | `skills/backend/django/SKILL.md` | Django, DRF, JWT |
+| Python | `skills/backend/python/SKILL.md` | Python idiomatico, async/await |
+| Node.js | `skills/backend/nodejs/SKILL.md` | Express, NestJS |
 
 ### Frontend
-- `frontend/typescript/` - TypeScript patterns
-- `frontend/react/` - React best practices
+
+| Skill | Arquivo | Stack |
+|-------|---------|-------|
+| React | `skills/frontend/react/SKILL.md` | React 18+, TypeScript, Hooks |
+| CSS | `skills/frontend/css/SKILL.md` | Tailwind, CSS-in-JS |
 
 ### Infrastructure
-- `infrastructure/docker/` - Docker e Compose
-- `infrastructure/cicd/` - CI/CD patterns
 
-### Code Quality
-- `code-quality/testing/` - Testing patterns
-- `code-quality/review/` - Code review
-
-### Engineering
-- `engineering/git/` - Git workflow
-- `engineering/architecture/` - Architecture patterns
+| Skill | Arquivo | Uso |
+|-------|---------|-----|
+| Docker Compose | `skills/infrastructure/docker-compose/SKILL.md` | Orquestracao de containers |
+| Makefile | `skills/infrastructure/makefile/SKILL.md` | Automacao de comandos |
+| Docker Entrypoint | `skills/infrastructure/docker-entrypoint/SKILL.md` | Scripts de entrada |
+| Dockerfile Generator | `skills/infrastructure/dockerfile-generator/SKILL.md` | Geracao de Dockerfiles |
+| Docker Execution | `skills/infrastructure/docker-execution/SKILL.md` | Execucao em containers |
+| Deployment | `skills/infrastructure/deployment/SKILL.md` | Deploy em producao |
 
 ### Workflow
-- `workflow/cursor-handoff/` - Transição Cursor ↔ Claude Code
-- `workflow/commit/` - Fluxo de commits
+
+| Skill | Arquivo | Uso |
+|-------|---------|-----|
+| Spec-Driven Core | `skills/workflow/spec-driven-core/SKILL.md` | Processo Spec-Driven (fases 0-6) |
+| Commit Workflow | `skills/workflow/commit-workflow/SKILL.md` | Conventional commits |
+| Code Review | `skills/workflow/code-review/SKILL.md` | Checklist de revisao |
+| Test Runner | `skills/workflow/test-runner/SKILL.md` | pytest, Playwright |
+| Ruff | `skills/workflow/ruff/SKILL.md` | Linter/Formatter Python |
+| ADR Writer | `skills/workflow/adr-writer/SKILL.md` | Architecture Decision Records |
+| Acceptance Writer | `skills/workflow/acceptance-writer/SKILL.md` | Criterios de aceite |
+| Requirements Extractor | `skills/workflow/requirements-extractor/SKILL.md` | Extracao de requisitos |
+| Spec Normalizer | `skills/workflow/spec-normalizer/SKILL.md` | Normalizacao de specs |
+| Legacy Specifier | `skills/workflow/legacy-specifier/SKILL.md` | Specs de codigo legado |
+| Changelog | `skills/workflow/changelog/SKILL.md` | Geracao de changelogs |
+| Code Modification | `skills/workflow/code-modification/SKILL.md` | Regras de modificacao |
+| Browser Testing | `skills/workflow/browser-testing/SKILL.md` | Testes com Playwright |
+| Cursor Handoff | `skills/workflow/cursor-handoff/SKILL.md` | Transicao Cursor <-> Claude |
+| Project Organization | `skills/workflow/project-organization/SKILL.md` | Organizacao de projeto |
+
+### Documentation
+
+| Skill | Arquivo | Uso |
+|-------|---------|-----|
+| Postman | `skills/documentation/postman/SKILL.md` | Colecoes Postman |
+| Postman Execution | `skills/documentation/postman-execution/SKILL.md` | Execucao de colecoes |
+| Diagram Generation | `skills/documentation/diagram-generation/SKILL.md` | Diagramas (Mermaid, PlantUML) |
+
+### Integration
+
+| Skill | Arquivo | Uso |
+|-------|---------|-----|
+| Notion | `skills/integration/notion/SKILL.md` | Integracao com Notion |
 
 ---
 
-## Comandos Úteis
+## Regras Criticas (Resumo)
 
-### Testes
-```bash
-pytest                    # Python
-npm test                  # Node.js
-```
+### 1. Migrations
+- NUNCA alterar migrations existentes
+- SEMPRE criar nova migration
 
-### Lint/Format
-```bash
-ruff check . && ruff format .   # Python
-eslint . && prettier --write .  # JavaScript/TypeScript
-```
+### 2. Multiplas Classes
+- Uma classe por arquivo
+- Modulo com `__init__.py` quando necessario
 
-### Git
-```bash
-git status
-git diff
-git log --oneline -10
-```
+### 3. Git
+- NUNCA commit/push sem permissao
+- SEMPRE usar conventional commits
+- SEMPRE mostrar preview antes
 
----
+### 4. Testes
+- Cobertura minima: 90%
+- Meta: 100%
 
-## Timezone
+### 5. Seguranca Docker
+- NUNCA expor secrets em `environment:`
+- SEMPRE usar `env_file:`
 
-**SEMPRE GMT-3 (São Paulo)**
-
-Formato: `2026-01-19T19:00:00-03:00`
+### 6. Emojis
+- PROIBIDO em codigo e specs
+- Permitido apenas em README.md
 
 ---
 
-## Handoff Cursor → Claude Code
+## Spec-Driven Development (Fases)
 
-Após o Cursor implementar algo, use:
-```bash
-claude "review as alterações e rode os testes"
-claude "prepare o commit das alterações"
-```
+| Fase | Nome | Artefatos |
+|------|------|-----------|
+| 0 | Input Analysis | Resumo, Open Questions |
+| 1 | Context | system-context, problem-statement, glossary |
+| 2 | Requirements | PRD, functional-requirements |
+| 3 | Acceptance | acceptance-criteria (Given/When/Then) |
+| 4 | NFR | non-functional-requirements (com metricas) |
+| 5 | Design | architecture, api-contracts, data-model, ADRs |
+| 6 | Validation | test-plan, open-questions resolvidas |
 
-## Handoff Claude Code → Cursor
+Use `/plan` para iniciar e `/plan_next` para avancar.
 
-Quando encontrar issues:
-```
-Issues encontrados:
-1. [descrição do problema] em [arquivo:linha]
+---
 
-Cursor: corrija X no arquivo Y
-```
+## Workflow Cursor + Claude Code
+
+| Responsabilidade | Cursor | Claude Code |
+|------------------|--------|-------------|
+| Escrita de codigo | Principal | - |
+| Refatoracao | Principal | - |
+| Debug interativo | Principal | - |
+| **Code Review** | - | Principal |
+| **Testes** | - | Principal |
+| **Git (commits, PRs)** | - | Principal |
+
+---
+
+## Referencias
+
+- Rules: `rules/programming.md`
+- Agents: `agents/README.md`
+- Skills: `skills/README.md`
+
+---
+
+**Nunca incluir senhas ou dados sigilosos em regras, skills ou documentacao.**

@@ -2,16 +2,44 @@
 name: notion-integration
 description: Integração completa com Notion usando MCP customizado (notion-automation-suite)
 triggers: [notion, card, task, project, course, episode, series, work, studies, personal, youtuber]
-source: my-local-place/services/external/notion-automation-suite
+source: notion-automation-suite
 ---
 
 # Notion Integration
 
 **Integração completa com Notion usando MCP customizado `notion-automation-suite`.**
 
-**Última Atualização:** 2026-01-21  
+**Última Atualização:** 2026-01-27  
 **MCP Server:** `notion-automation-suite`  
-**Localização:** `my-local-place/services/external/notion-automation-suite`
+**Localização:** `notion-automation-suite` (Infraestrutura)
+
+---
+
+## ⚠️ REGRA: Contexto dos cards por projeto
+
+**Tudo que envolve cards no Notion deve ficar no contexto do projeto respectivo.**
+
+- **Estudos / Cursos:** Cards de cursos (ex.: Fast Master, FIAP, IA Master) pertencem ao workspace **Estudos**. O conteúdo e resumos para atualizar esses cards ficam em paths como:
+  - **Fast Master (PyCodeBR):** `Estudos/Apostilas e Materiais de Cursos/[PyCodeBR] Fast Master/Modulo-01-Introducao/conteudo-e-resumos.md`
+  - Outros cursos: `Estudos/Apostilas e Materiais de Cursos/[Nome do Curso]/...` ou `Estudos/Resumos de Cursos/...`
+- **Trabalho:** Cards de trabalho no contexto do workspace Trabalho/Projetos correspondentes.
+- **Pessoal / YouTube:** No contexto do projeto onde o conteúdo ou série está definido.
+
+**IDs dos cards (page_id):** Sempre usar os IDs armazenados **no contexto privado do projeto**, nunca na skill pública (informação sigilosa).
+
+### ⚠️ Regra: contexto privado (não colocar dados sigilosos na skill)
+
+- **Page_ids, URLs de cards e dados de cursos** (ex.: MBA, Fast Master, card Threat Modeling AI) ficam **apenas no contexto privado** da frente/projeto:
+  - **Estudos – Estação Pessoal / Notion:** `config/studies/estacao-pessoal/` (NOTION_CARDS_EXISTENTES_ESTACAO_PESSOAL.md, checklist, roadmap).
+  - **Estudos – Curso específico:** `config/studies/catalogo/[fonte]/` (ex.: fullcycle/mba-engenharia-software-ia.md, pycodebr).
+  - **Projetos em andamento:** `config/studies/projetos/em-andamento/[projeto]/` (ex.: threat-modeling-ai).
+- **Nunca** colocar URLs ou page_ids de Notion na skill pública. Ao operar MCP Notion para um curso: **ler o page_id no arquivo do projeto** (estacao-pessoal ou catalogo do curso).
+- **Captura de aulas/módulos:** Preferir **Playwright** (MCP) na plataforma (ex.: Full Cycle) e depois criar subitens via MCP Notion usando o parent_id lido do contexto privado.
+
+Ao **criar ou atualizar** cards de um curso/formação:
+1. Ler os **page_id** do arquivo do projeto (ex.: seção "IDs no Notion" em `conteudo-e-resumos.md`).
+2. Usar o conteúdo e os "Dados para atualização dos cards" do arquivo do **projeto correto**.
+3. **Não** duplicar informações em outros workspaces; **não** gravar dados de um curso em base ou contexto de outro projeto.
 
 ---
 
@@ -52,12 +80,14 @@ Aplicar esta skill quando:
 
 ### Configuração
 
-**Localização:** `my-local-place/services/external/notion-automation-suite`
+**Localização:** `notion-automation-suite` (Infraestrutura)
+
+**Como usar no Cursor:** Configurar o servidor MCP no Cursor (Settings → MCP) apontando para o `notion-automation-suite` (stdio ou Docker). Ver `docs/mcp/SETUP_CURSOR.md` no repositório do MCP. As tools só ficam disponíveis no Composer quando o MCP está conectado ao workspace (ex.: Infraestrutura).
 
 **Configuração:**
-- **Documentação:** `my-local-place/services/external/notion-automation-suite/config/README.md`
-- **Template:** `my-local-place/services/external/notion-automation-suite/config/defaults/env.example`
-- **Arquivo real:** `my-local-place/services/external/notion-automation-suite/config/.env` ou `config/notion-mcp.env` (gitignored)
+- **Documentação:** `notion-automation-suite/config/README.md`
+- **Template:** `notion-automation-suite/config/defaults/env.example`
+- **Arquivo real:** `notion-automation-suite/config/.env` ou `config/notion-mcp.env` (gitignored)
 
 **Variáveis de Ambiente Obrigatórias:**
 - `NOTION_API_TOKEN` - Token da API do Notion
@@ -103,6 +133,7 @@ O MCP expõe tools especializadas por domínio:
 - `study_create_class` - Criar aula (com horário, respeita regras 19h-21h)
 - `study_reschedule_section` - Reagendar aulas de uma seção
 - `study_query_schedule` - Consultar aulas por período/status
+- `study_update_card` - Atualizar card de estudo (status, período, descrição/resumo). Uso: marcar aula/módulo como Concluído, preencher resumo e período. Status Studies: "Concluido" (sem acento).
 
 #### Personal (Pessoal)
 - `personal_create_task` - Criar tarefa pessoal
@@ -668,7 +699,7 @@ episode = youtuber_create_episode(
 
 ## Referências
 
-- **MCP Server:** `my-local-place/services/external/notion-automation-suite`
+- **MCP Server:** `notion-automation-suite`
 - **Configurações Privadas:** `config/notion/` (compromissos, projetos e informações pessoais por frente)
 - **Contexto Geral:** `config/CONTEXTO_GERAL.md` (horários e rotina - NUNCA duplicar aqui)
 

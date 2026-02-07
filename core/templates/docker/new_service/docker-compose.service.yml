@@ -1,0 +1,46 @@
+# Docker Compose Service Template
+# Copie este conteudo para seu docker-compose.yml
+
+services:
+  {service}:
+    build:
+      context: ./{service}
+      dockerfile: Dockerfile
+      args:
+        - ENVIRONMENT=${ENVIRONMENT:-development}
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-{service}
+    restart: unless-stopped
+    ports:
+      - "${{{SERVICE}_PORT:-{port}}}:{port}"
+    environment:
+      - NODE_ENV=${ENVIRONMENT:-development}
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+    env_file:
+      - .env
+      - .env.{service}
+    volumes:
+      - ./{service}:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:{port}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - app-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  app-network:
+    driver: bridge

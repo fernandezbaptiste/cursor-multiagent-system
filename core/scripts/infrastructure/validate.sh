@@ -11,9 +11,9 @@ echo "Checking required files..."
 FILES=(
     "config/config.json"
     "core/agents/personal-assistant.mdc"
-    "core/agents/studies-coach.mdc"
-    "core/agents/work-coach.mdc"
-    "core/agents/social-media-coach.mdc"
+    "core/agents/studies-assistant.mdc"
+    "core/agents/work-assistant.mdc"
+    "core/agents/social-media-assistant.mdc"
 )
 
 for file in "${FILES[@]}"; do
@@ -32,8 +32,8 @@ echo "Checking private configuration..."
 
 # Notion IDs are now in the MCP project, not here
 # Check if MCP project exists
-if [ ! -d "../my-local-place/services/external/notion-automation-suite" ]; then
-    echo "WARNING: MCP project not found at my-local-place/services/external/notion-automation-suite"
+if [ ! -d "../notion-automation-suite" ] && [ ! -d "../my-local-place/services/external/notion-automation-suite" ]; then
+    echo "WARNING: MCP project not found at notion-automation-suite or my-local-place/services/external/notion-automation-suite"
     echo "  Configure Notion IDs in the MCP project's config/.env file"
 fi
 
@@ -133,14 +133,8 @@ if command -v jq &> /dev/null; then
     fi
     
     # Notion IDs validation moved to MCP project
-    if [ -f "../my-local-place/services/external/notion-automation-suite/config/.env" ]; then
+    if [ -f "../notion-automation-suite/config/.env" ] || [ -f "../my-local-place/services/external/notion-automation-suite/config/.env" ]; then
         echo "OK: MCP config file exists"
-        if [ $? -eq 0 ]; then
-            echo "OK: notion-ids.json syntax valid"
-        else
-            echo "ERROR: notion-ids.json has syntax errors"
-            ERRORS=$((ERRORS + 1))
-        fi
     fi
 else
     echo "WARNING: jq not installed, skipping JSON validation"
